@@ -62,9 +62,9 @@ UPDATE_PACKAGE "openclash" "vernesong/OpenClash" "dev" "pkg"
 UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
 
-# honk（daeuniverse 官方包仓库，含 luci-app-honk、vmlinux-btf、honk-geodata）
+# honk（daeuniverse 官方包仓库，含 luci-app-honk、vmlinux-btf-builtin、honk-geodata）
 git clone --depth=1 --single-branch --branch main "https://github.com/daeuniverse/openwrt-packages.git" ./package/daeuniverse-src
-cp -rf ./package/daeuniverse-src/honk ./package/daeuniverse-src/luci-app-honk ./package/daeuniverse-src/luci-lib-daeuniverse ./package/daeuniverse-src/vmlinux-btf ./package/daeuniverse-src/honk-geodata ./package/
+cp -rf ./package/daeuniverse-src/honk ./package/daeuniverse-src/luci-app-honk ./package/daeuniverse-src/luci-lib-daeuniverse ./package/daeuniverse-src/vmlinux-btf-builtin ./package/daeuniverse-src/honk-geodata ./package/
 rm -rf ./package/daeuniverse-src
 
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"

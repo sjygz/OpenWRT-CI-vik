@@ -63,9 +63,26 @@ UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
 
 # honk（daeuniverse 官方包仓库，含 luci-app-honk、vmlinux-btf-builtin、honk-geodata）
+# honk 包不自带源码、也不自备工具链，官方设计是 workflow 先备齐环境：
+# 1) honk 源码克隆到 package/honk/src，tag 须与包版本对应（0.1.0_beta8 -> v0.1.0-beta.8）
+# 2) Rust stable 1.100.0（+aarch64 musl target）与 nightly-2026-10-20（+rust-src,llvm-tools）
+# 3) 预编译 bpf-linker 0.11.0（校验 SHA256 后放入 cargo bin）
 git clone --depth=1 --single-branch --branch main "https://github.com/daeuniverse/openwrt-packages.git" ./package/daeuniverse-src
 cp -rf ./package/daeuniverse-src/honk ./package/daeuniverse-src/luci-app-honk ./package/daeuniverse-src/luci-lib-daeuniverse ./package/daeuniverse-src/vmlinux-btf-builtin ./package/daeuniverse-src/honk-geodata ./package/
 rm -rf ./package/daeuniverse-src
+git clone --depth=1 --single-branch --branch v0.1.0-beta.8 "https://github.com/daeuniverse/honk.git" ./package/honk/src
+export PATH="$HOME/.cargo/bin:$PATH"
+if ! command -v rustup >/dev/null 2>&1; then
+	curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+fi
+rustup toolchain install 1.100.0 --profile minimal --target aarch64-unknown-linux-musl
+rustup toolchain install nightly-2026-10-20 --profile minimal --component rust-src,llvm-tools
+curl -fsSL --retry 3 -o /tmp/bpf-linker.tar.zst "https://github.com/aya-rs/bpf-linker/releases/download/v0.11.0/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
+echo "10f62ba9ab7e544d538370552660efcb4f1a19153d5752bbf0f6b51f3bada450  /tmp/bpf-linker.tar.zst" | sha256sum -c -
+mkdir -p "$HOME/.cargo/bin"
+zstd -dc /tmp/bpf-linker.tar.zst | tar -xf - -C "$HOME/.cargo/bin"
+bpf-linker --version
+cargo +1.100.0 --version
 
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"

@@ -83,6 +83,10 @@ mkdir -p "$HOME/.cargo/bin"
 zstd -dc /tmp/bpf-linker.tar.zst | tar -xf - -C "$HOME/.cargo/bin"
 bpf-linker --version
 cargo +1.100.0 --version
+# OpenWrt 编译时 PATH 最前面是 staging 的 host cargo（无 musl target），会抢先被 honk 调用；
+# 给 honk 的 build.sh 头部注入 PATH，让它用 rustup 这套带 target/nightly/bpf-linker 的工具链
+sed -i '2i export PATH="$HOME/.cargo/bin:$PATH"' ./package/honk/build.sh
+rustup target add aarch64-unknown-linux-musl --toolchain 1.100.0
 
 UPDATE_PACKAGE "easytier" "EasyTier/luci-app-easytier" "main"
 UPDATE_PACKAGE "qmodem" "FUjr/QModem" "main"

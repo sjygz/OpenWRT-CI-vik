@@ -72,7 +72,8 @@ cp -rf ./package/daeuniverse-src/honk ./package/daeuniverse-src/luci-app-honk ./
 rm -rf ./package/daeuniverse-src
 # 外置 BTF：QiuSimons/vmlinux-btf 用本内核头文件生成 /usr/lib/debug/boot/vmlinux，
 # honk 默认 TC 后端在内核无 BTF 时 fallback 到该文件。需要宿主 pahole>=1.22 与 python3。
-git clone --depth=1 --single-branch --branch main "https://github.com/QiuSimons/vmlinux-btf.git" ./package/vmlinux-btf
+git clone --depth=1 --single-branch --branch master "https://github.com/QiuSimons/vmlinux-btf.git" ./package/vmlinux-btf
+if [ ! -f ./package/vmlinux-btf/Makefile ]; then echo "ERROR: vmlinux-btf clone failed"; exit 1; fi
 sudo apt-get update -qq && sudo apt-get install -y -qq dwarves
 pahole --version
 git clone --depth=1 --single-branch --branch v0.1.0-beta.8 "https://github.com/daeuniverse/honk.git" ./package/honk/src

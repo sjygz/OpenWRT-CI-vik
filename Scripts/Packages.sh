@@ -62,14 +62,19 @@ UPDATE_PACKAGE "openclash" "vernesong/OpenClash" "dev" "pkg"
 UPDATE_PACKAGE "passwall" "Openwrt-Passwall/openwrt-passwall" "main" "pkg"
 UPDATE_PACKAGE "passwall2" "Openwrt-Passwall/openwrt-passwall2" "main" "pkg"
 
-# honk（daeuniverse 官方包仓库，含 luci-app-honk、vmlinux-btf-builtin、honk-geodata）
+# honk（daeuniverse 官方包仓库，含 luci-app-honk、honk-geodata；BTF 用 QiuSimons 外置包）
 # honk 包不自带源码、也不自备工具链，官方设计是 workflow 先备齐环境：
 # 1) honk 源码克隆到 package/honk/src，tag 须与包版本对应（0.1.0_beta8 -> v0.1.0-beta.8）
 # 2) Rust stable 1.100.0（+aarch64 musl target）与 nightly-2026-10-20（+rust-src,llvm-tools）
 # 3) 预编译 bpf-linker 0.11.0（校验 SHA256 后放入 cargo bin）
 git clone --depth=1 --single-branch --branch main "https://github.com/daeuniverse/openwrt-packages.git" ./package/daeuniverse-src
-cp -rf ./package/daeuniverse-src/honk ./package/daeuniverse-src/luci-app-honk ./package/daeuniverse-src/luci-lib-daeuniverse ./package/daeuniverse-src/vmlinux-btf-builtin ./package/daeuniverse-src/honk-geodata ./package/
+cp -rf ./package/daeuniverse-src/honk ./package/daeuniverse-src/luci-app-honk ./package/daeuniverse-src/luci-lib-daeuniverse ./package/daeuniverse-src/honk-geodata ./package/
 rm -rf ./package/daeuniverse-src
+# 外置 BTF：QiuSimons/vmlinux-btf 用本内核头文件生成 /usr/lib/debug/boot/vmlinux，
+# honk 默认 TC 后端在内核无 BTF 时 fallback 到该文件。需要宿主 pahole>=1.22 与 python3。
+git clone --depth=1 --single-branch --branch main "https://github.com/QiuSimons/vmlinux-btf.git" ./package/vmlinux-btf
+sudo apt-get update -qq && sudo apt-get install -y -qq dwarves
+pahole --version
 git clone --depth=1 --single-branch --branch v0.1.0-beta.8 "https://github.com/daeuniverse/honk.git" ./package/honk/src
 export PATH="$HOME/.cargo/bin:$PATH"
 if ! command -v rustup >/dev/null 2>&1; then
